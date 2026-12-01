@@ -1,21 +1,30 @@
+import kotlin.io.path.Path
+
 fun main() {
+
+    fun counts(input: List<String>) =
+        input.groupingBy { it.toInt() }
+            .eachCountTo(HashMap())
+
     fun part1(input: List<String>): Int {
-        return input.size
+        val top3 = counts(input).entries
+            .sortedByDescending { it.value }
+            .take(3)
+        return top3.fold(1) { acc, i -> acc * i.key }
     }
 
     fun part2(input: List<String>): Int {
-        return input.size
+        val bottom3 = counts(input).entries
+            .sortedByDescending { it.value }
+            .takeLast(3)
+        return bottom3.fold(1) { acc, i -> acc * i.key }
     }
 
-    // Test if implementation meets criteria from the description, like:
-    check(part1(listOf("test_input")) == 1)
+    val day = 1
+    val testInput = readInput(Path("input/2026/$day.example.txt"))
+    check(part1(testInput), 186276)
 
-    // Or read a large test input from the `src/Day01_test.txt` file:
-    val testInput = readInput("Day01_test")
-    check(part1(testInput) == 1)
-
-    // Read the input from the `src/Day01.txt` file.
-    val input = readInput("Day01")
-    part1(input).println()
-    part2(input).println()
+    val input = readInput(Path("input/2026/$day.txt"))
+    check(part1(input), 36376469)
+    check(part2(input), 284762202)
 }

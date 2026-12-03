@@ -36,8 +36,40 @@ fun main() {
         return squares
     }
 
-    fun part2(input: Map2D<Char>): Int {
-        return input.size
+    fun part2(map: Map2D<Char>): Int {
+        val trees = buildList {
+            for (y in 0 until map.height) {
+                for (x in 0 until map.width) {
+                    if (map[x, y] == '#') add(x to y)
+                }
+            }
+        }
+
+        /*
+
+         d
+    ..X....  A=
+B=  .......  dx
+-dx ......A  dy
+-dy .......
+    B......
+    .......
+    ....#..
+         */
+
+        var squares = 0
+        for ((x, y) in trees) {
+            for ((rightX, rightY) in trees) {
+                val dx = rightX - x
+                val dy = rightY - y
+                if (dx <= 0 || dy < 0) continue
+
+                if (map[x - dy, y + dx] == '#' && map[rightX - dy, rightY + dx] == '#') {
+                    squares++
+                }
+            }
+        }
+        return squares
     }
 
     val day = 3
@@ -46,5 +78,5 @@ fun main() {
 
     val input = readMap(Path("input/2026/$day.txt"))
     check(part1(input), 316)
-    check(part2(input))
+    check(part2(input), 1273)
 }

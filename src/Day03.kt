@@ -46,20 +46,18 @@ fun main() {
         }
 
         /*
-
-         d
-    ..X....  A=
-B=  .......  dx
--dx ......A  dy
--dy .......
-    B......
-    .......
-    ....#..
+     ..X....  A=
+B=   .......   dx=4
+dx=2  ......A  dy=2
+dy=4 .......
+     B......
+     .......
+     ....#..
          */
 
         var squares = 0
-        for ((x, y) in trees) {
-            for ((rightX, rightY) in trees) {
+        for ([x, y] in trees) {
+            for ([rightX, rightY] in trees) {
                 val dx = rightX - x
                 val dy = rightY - y
                 if (dx <= 0 || dy < 0) continue

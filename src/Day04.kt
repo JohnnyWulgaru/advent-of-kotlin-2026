@@ -31,7 +31,7 @@ fun main() {
     }
 
     fun part2(input: List<String>): Int {
-        return 0
+        return shortestCandidate(input.joinToString(separator = "")).length
     }
 
     testExampleBarCodes()
@@ -39,8 +39,10 @@ fun main() {
     val day = 4
     val testInput = readInput(Path("input/2026/$day.example.txt"))
     check(part1(testInput), 16)
+    val part2Example = readInput(Path("input/2026/$day.example2.txt"))
+    check(part2(part2Example), 16)
 
     val input = readInput(Path("input/2026/$day.txt"))
     check(part1(input), 7862)
-    check(part2(input))
+    check(part2(input),1749)
 }

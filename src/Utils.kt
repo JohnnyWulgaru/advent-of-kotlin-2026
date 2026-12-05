@@ -26,7 +26,7 @@ fun <T : Any> check(result: T, expectedResult: T? = null) {
     if (expectedResult == null) {
         println("$result (no check)")
     } else {
-        println(result)
+        println("Result: $result")
         kotlin.check(result == expectedResult) { "Expected $expectedResult, got $result" }
     }
 }

@@ -26,3 +26,7 @@ tasks {
         gradleVersion = "9.9.3"
     }
 }
+
+dependencies {
+    implementation("com.michael-bull.kotlin-itertools:kotlin-itertools-jvm:1.1.0")
+}

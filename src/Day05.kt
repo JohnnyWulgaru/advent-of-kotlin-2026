@@ -101,14 +101,31 @@ fun main() {
     }
 
     fun part2(input: List<String>): Int {
-        return input.size
+        val buttons = parseMicrowaveOperations(input.first())
+        val microwave = Microwave(maxDigits = 4)
+        val seen = mutableSetOf(microwave.display)
+        val pending = ArrayDeque(seen)
+
+        while (pending.isNotEmpty()) {
+            val display = pending.removeFirst()
+            for (button in buttons) {
+                microwave.display = display
+                microwave.doOperation(button)
+                if (seen.add(microwave.display)) {
+                    pending.addLast(microwave.display)
+                }
+            }
+        }
+
+        return seen.asSequence().map(String::toInt).distinct().sum()
     }
 
     val day = 5
     val testInput = readInput(Path("input/2026/$day.example.txt"))
     check(part1(testInput), 4268)
+    check(part2(testInput), 35332647)
 
     val input = readInput(Path("input/2026/$day.txt"))
     check(part1(input), 20445)
-    check(part2(input))
+    check(part2(input), 40091834)
 }

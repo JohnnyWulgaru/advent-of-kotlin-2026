@@ -25,7 +25,7 @@ fun parseMicrowaveOperations(line: String): List<MicrowaveOperation> {
             label.startsWith("*") -> MicrowaveOperation.Multiply(label.drop(1).toInt())
             label.startsWith("/") -> MicrowaveOperation.Divides(label.drop(1).toInt())
             "->" in label -> {
-                val (from, to) = label.split("->", limit = 2)
+                val [from, to] = label.split("->", limit = 2)
                 MicrowaveOperation.Replace(from.toInt(), to.toInt())
             }
             else -> MicrowaveOperation.Num(label.toInt())
@@ -33,7 +33,7 @@ fun parseMicrowaveOperations(line: String): List<MicrowaveOperation> {
     }
 }
 
-class Microwave() {
+class Microwave(private val maxDigits: Int = Int.MAX_VALUE) {
     var display = "0"
 
     fun reset() {
@@ -43,6 +43,7 @@ class Microwave() {
     fun doOperations(op: List<MicrowaveOperation>) = op.forEach { doOperation(it) }
 
     fun doOperation(op: MicrowaveOperation) {
+        val previousDisplay = display
         when (op) {
             is MicrowaveOperation.Num -> buttonNum(op.x)
             is MicrowaveOperation.Multiply -> buttonMultiply(op.x)
@@ -50,6 +51,9 @@ class Microwave() {
             is MicrowaveOperation.Replace -> buttonReplace(op.x, op.y)
             MicrowaveOperation.Oct -> buttonOct()
             MicrowaveOperation.Backspace -> buttonBackspace()
+        }
+        if (display.removePrefix("-").length > maxDigits) {
+            display = previousDisplay
         }
     }
 

@@ -44,7 +44,13 @@ fun main() {
 
     fun part1(input: List<String>): Int {
         val nodes = parseNodes(input)
-        print(nodes)
+
+        // find the four corners
+        val corners = nodes.filter { [_, n] ->
+            n.conn.size == 2
+        }
+
+        print(corners)
         return input.size
     }
 
@@ -54,7 +60,7 @@ fun main() {
 
     val day = 6
     val testInput = readInput(Path("input/2026/$day.example.txt"))
-    check(part1(testInput))
+    check(part1(testInput), 6)
 
     val input = readInput(Path("input/2026/$day.txt"))
     check(part1(input))

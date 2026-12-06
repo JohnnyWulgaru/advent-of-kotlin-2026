@@ -10,6 +10,26 @@ data class Node(
 }
 
 fun main() {
+
+    fun bfs(source: Node): Map<Int, Int> {
+        val distances = mutableMapOf(source.id to 0)
+        val queue = ArrayDeque<Node>()
+        queue.addLast(source)
+
+        while (queue.isNotEmpty()) {
+            val node = queue.removeFirst()
+            val nextDistance = distances.getValue(node.id) + 1
+
+            for (neighbor in node.conn) {
+                if (neighbor.id !in distances) {
+                    distances[neighbor.id] = nextDistance
+                    queue.addLast(neighbor)
+                }
+            }
+        }
+        return distances
+    }
+
     fun parseNodes(input: List<String>): MutableMap<Int, Node> {
         val allNodes = mutableMapOf<Int, Node>()
         for (line in input) {
@@ -44,26 +64,6 @@ fun main() {
 
     fun part1(input: List<String>): Int {
         val nodes = parseNodes(input)
-
-        fun bfs(source: Node): Map<Int, Int> {
-            val distances = mutableMapOf(source.id to 0)
-            val queue = ArrayDeque<Node>()
-            queue.addLast(source)
-
-            while (queue.isNotEmpty()) {
-                val node = queue.removeFirst()
-                val nextDistance = distances.getValue(node.id) + 1
-
-                for (neighbor in node.conn) {
-                    if (neighbor.id !in distances) {
-                        distances[neighbor.id] = nextDistance
-                        queue.addLast(neighbor)
-                    }
-                }
-            }
-            return distances
-        }
-
         val corners = nodes.values.filter { node ->
             // distinct in case there are multiple connections in the input file
             node.conn.distinctBy {

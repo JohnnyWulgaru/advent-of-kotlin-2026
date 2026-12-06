@@ -1,7 +1,50 @@
 import kotlin.io.path.Path
 
+data class Node(
+    val id: Int,
+    val conn: MutableList<Node> = mutableListOf<Node>()
+) {
+    // override so we are not getting an overflow
+    override fun toString(): String =
+        "[$id] -> ${conn.joinToString(",") { it.id.toString() }}"
+}
+
 fun main() {
+    fun parseNodes(input: List<String>): MutableMap<Int, Node> {
+        val allNodes = mutableMapOf<Int, Node>()
+        for (line in input) {
+            val [first, rest] = line.split("-")
+            val other = rest.split(",")
+
+            val firstId = first.toInt()
+            val otherIds = other.map { it.toInt() }
+
+            // create nodes if not exist
+            if (firstId !in allNodes) {
+                val n = Node(firstId)
+                allNodes[firstId] = n
+            }
+            for (nid in otherIds) {
+                if (nid !in allNodes) {
+                    val n = Node(nid)
+                    allNodes[nid] = n
+                }
+            }
+
+            // connect them all
+            val firstNode = allNodes[firstId]!!
+            firstNode.conn.addAll(otherIds.map { allNodes[it]!! })
+
+            for (nid in otherIds) {
+                allNodes[nid]!!.conn.add(firstNode)
+            }
+        }
+        return allNodes
+    }
+
     fun part1(input: List<String>): Int {
+        val nodes = parseNodes(input)
+        print(nodes)
         return input.size
     }
 

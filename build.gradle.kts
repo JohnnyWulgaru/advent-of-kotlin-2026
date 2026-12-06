@@ -22,6 +22,14 @@ sourceSets {
 }
 
 tasks {
+    register<JavaExec>("run") {
+        group = "application"
+        description = "Runs a day with -PmainClass=Day06Kt (or another day's class)."
+        classpath = sourceSets.main.get().runtimeClasspath
+        mainClass.set(providers.gradleProperty("mainClass"))
+        workingDir = rootDir
+    }
+
     wrapper {
         gradleVersion = "9.9.3"
     }

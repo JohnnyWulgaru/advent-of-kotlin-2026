@@ -15,6 +15,11 @@ java {
     targetCompatibility = JavaVersion.VERSION_17
 }
 
+dependencies {
+    // linear algebra (SVD) for Day07 part 2
+    implementation("org.apache.commons:commons-math3:3.6.1")
+}
+
 sourceSets {
     main {
         kotlin.srcDir("src")

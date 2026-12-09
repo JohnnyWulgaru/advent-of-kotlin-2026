@@ -5,15 +5,8 @@ private data class PcbPoint(val x: Int, val y: Int) {
 }
 
 private enum class PcbDirection(val dx: Int, val dy: Int) {
-    Up(0, 1), Down(0, -1), Left(-1, 0), Right(1, 0);
-
-    val opposite: PcbDirection
-        get() = when (this) {
-            Up -> Down
-            Down -> Up
-            Left -> Right
-            Right -> Left
-        }
+    Up(0, -1), Down(0, 1), Left(-1, 0), Right(1, 0);
+    val opposite: PcbDirection get() = entries[ordinal xor 1]
 }
 
 private enum class Trace(val connections: Set<PcbDirection>, val basePrintTime: Int) {
@@ -32,7 +25,7 @@ private class TraceGrid(rows: List<String>) {
     val width = rows.first().length
 
     private val cells: Array<Array<Trace>> = Array(height) { y ->
-        val row = rows[height - 1 - y]
+        val row = rows[y]
         require(row.length == width) { "Ragged input." }
         Array(width) { x ->
             when (row[x]) {
@@ -55,7 +48,7 @@ private class TraceGrid(rows: List<String>) {
     fun getOrNull(p: PcbPoint): Trace? = if (p in this) get(p) else null
 
     fun points(): Sequence<Pair<PcbPoint, Trace>> = sequence {
-        for (y in height - 1 downTo 0) for (x in 0 until width) {
+        for (y in 0 until height) for (x in 0 until width) {
             val p = PcbPoint(x, y)
             yield(p to get(p))
         }
@@ -87,7 +80,7 @@ private class CircuitBoard(private val traces: TraceGrid) {
     }
 
     fun printCost(): Long = traces.points().sumOf { [loc, value] ->
-        value.basePrintTime * (traces.height - loc.y + loc.x * 1000L)
+        value.basePrintTime * (loc.y + 1 + loc.x * 1000L)
     }
 
     private fun update(point: PcbPoint, value: Trace) {
@@ -122,11 +115,9 @@ private class CircuitBoard(private val traces: TraceGrid) {
 
     fun deduce(singleLoop: Boolean) {
         fun forcedDirections(point: PcbPoint): Set<PcbDirection>? {
-            // Check if no choice because environment (walls, edges, blocked traces).
             val available = neighbourConnections(point, false)
             if (available.size == 2) return available
 
-            // Check if no choice because previous open connections.
             val forced = neighbourConnections(point, true)
             if (forced.size == 2) return forced
 
@@ -148,7 +139,7 @@ private class CircuitBoard(private val traces: TraceGrid) {
             else null
         }
 
-        val deductions = Trace.entries.filter { it.connections.size == 2 }.associateBy { it.connections }
+        val deductions = Trace.entries.associateBy { it.connections }
         var modified: Boolean
 
         do {

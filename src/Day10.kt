@@ -1,3 +1,7 @@
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
 import kotlin.io.path.Path
 
 data class RobotPathsResult(val shelter: Pos, val numSteps: Int)
@@ -54,6 +58,55 @@ fun Region.computeMinimumPaths() {
     }
 }
 
+fun Region.minCommands(): Int {
+    fun canMoveOrOld(p: Pos, d: Pos): Pos {
+        val n = p + d
+        return if (walls[n] == true) p else n
+    }
+
+    val shelterDist = shelters.associateWith { 0 }.toMutableMap()
+    val bfsQueue = ArrayDeque(shelters)
+    while (bfsQueue.isNotEmpty()) {
+        val cur = bfsQueue.removeFirst()
+        for (dir in DIRECTIONS) {
+            val next = canMoveOrOld(cur, dir)
+            if (next !in shelterDist) {
+                shelterDist[next] = shelterDist.getValue(cur) + 1
+                bfsQueue.addLast(next)
+            }
+        }
+    }
+
+    fun heuristic(state: List<Pos>) = state.maxOf { shelterDist.getValue(it) }
+
+    // Stolen A* code from previous AoC and adapted
+    val start = robots.toList()
+    val best = hashMapOf(start to 0)
+    val buckets = mutableMapOf<Int, MutableList<Pair<Int, List<Pos>>>>()
+    var f = heuristic(start)
+    buckets.getOrPut(f) { mutableListOf() }.add(0 to start)
+    while (buckets.isNotEmpty()) {
+        val bucket = buckets[f]
+        if (bucket.isNullOrEmpty()) {
+            buckets.remove(f)
+            f++
+            continue
+        }
+        val [g, cur] = bucket.removeAt(bucket.lastIndex)
+        if (g != best[cur]) continue
+        if (f == g) return g
+        val ng = g + 1
+        for (dir in DIRECTIONS) {
+            val next = cur.map { canMoveOrOld(it, dir) }
+            if (ng < (best[next] ?: Int.MAX_VALUE)) {
+                best[next] = ng
+                buckets.getOrPut(ng + heuristic(next)) { mutableListOf() }.add(ng to next)
+            }
+        }
+    }
+    return Int.MAX_VALUE
+}
+
 fun main() {
     fun parseInput(input: List<String>): List<Region> {
         fun parseLine(r: Region, line: String, y: Int) {
@@ -93,7 +146,6 @@ fun main() {
         val valuePerRegion = regions.map { region ->
             val valuesPerRobot = region.resMinimumPaths.map { robots ->
                 val validPaths = robots.value.filter { it.numSteps < Int.MAX_VALUE }
-                println(validPaths)
                 validPaths.minBy { p -> p.numSteps }
                     .numSteps.toLong()
             }
@@ -104,8 +156,15 @@ fun main() {
 
     }
 
-    fun part2(input: List<String>): Long {
-        return input.size.toLong()
+    fun part2(input: List<String>): Long = runBlocking {
+        // using coroutines from a previous attempt but that didnt help either
+        // since it was just one of the regions that turned out to be tricky with
+        // the naive BFS approach from part1
+        parseInput(input).map { region ->
+            async(Dispatchers.Default) {
+                region.minCommands().also { println("Debug: $it") }
+            }
+        }.awaitAll().fold(1L) { acc, commands -> acc * commands }
     }
 
     val day = 10

@@ -18,6 +18,7 @@ java {
 dependencies {
     // linear algebra (SVD) for Day07 part 2
     implementation("org.apache.commons:commons-math3:3.6.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.8.0")
 }
 
 sourceSets {

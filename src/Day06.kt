@@ -9,7 +9,7 @@ data class Node(
         "[$id] -> ${conn.joinToString(",") { it.id.toString() }}"
 }
 
-private data class Pos(val x: Int, val y: Int) {
+data class Pos(val x: Int, val y: Int) {
     operator fun plus(other: Pos) = Pos(x + other.x, y + other.y)
     operator fun minus(other: Pos) = Pos(x - other.x, y - other.y)
 

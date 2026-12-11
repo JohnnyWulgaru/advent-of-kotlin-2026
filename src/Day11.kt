@@ -1,15 +1,14 @@
 import kotlin.io.path.Path
 
 enum class Operation(val key: Char) {
-    ADD('+'),
-    SUB('-'),
+    ADD('+'), SUB('-'),
 
-    NONE(' '),
-    LE('<'),
-    GE('>'),
+    NONE(' '), LE('<'), GE('>'),
 }
 
-data class Instruction(val op: Operation, val first: Int?, val second: Int?, val check: Operation, val checkValue: Int)
+data class Instruction(
+    val op: Operation, val first: Long?, val second: Long?, val check: Operation, val checkValue: Int
+)
 
 private val instructionPattern = Regex(
     """acc\s*=\s*(acc|-?\d+)\s*([+-])\s*(acc|-?\d+)(?:\s+if\s+acc\s*([<>])\s*(-?\d+))?"""
@@ -18,12 +17,11 @@ private val instructionPattern = Regex(
 fun parseInstructions(input: List<String>): List<Instruction> = input.mapIndexedNotNull { index, line ->
     if (line.isBlank()) return@mapIndexedNotNull null
 
-    val match = instructionPattern.matchEntire(line.trim())
-        ?: error("Invalid instruction on line ${index + 1}: $line")
+    val match = instructionPattern.matchEntire(line.trim()) ?: error("Invalid ${index + 1}: $line")
     val (firstToken, opToken, secondToken, checkToken, checkValueToken) = match.destructured
 
-    fun parseOperand(token: String): Int? =
-        if (token == "acc") null else token.toIntOrNull() ?: error("Invalid operand on line ${index + 1}: $line")
+    fun parseOperand(token: String): Long? =
+        if (token == "acc") null else token.toLongOrNull() ?: error("Invalid ${index + 1}: $line")
 
     val first = parseOperand(firstToken)
     val second = parseOperand(secondToken)
@@ -32,7 +30,7 @@ fun parseInstructions(input: List<String>): List<Instruction> = input.mapIndexed
         op = when (opToken) {
             "+" -> Operation.ADD
             "-" -> Operation.SUB
-            else -> error("Invalid operation on line ${index + 1}: $line")
+            else -> error("Invalid ${index + 1}: $line")
         },
         first = first,
         second = second,
@@ -40,10 +38,10 @@ fun parseInstructions(input: List<String>): List<Instruction> = input.mapIndexed
             "" -> Operation.NONE
             "<" -> Operation.LE
             ">" -> Operation.GE
-            else -> error("Invalid comparison on line ${index + 1}: $line")
+            else -> error("Invalid ${index + 1}: $line")
         },
         checkValue = if (checkToken.isEmpty()) 0 else checkValueToken.toIntOrNull()
-            ?: error("Invalid comparison value on line ${index + 1}: $line")
+            ?: error("Invalid ${index + 1}: $line")
     )
 }
 
@@ -51,7 +49,27 @@ class Computer(val instructions: List<Instruction>, var acc: Long) {
     var index = 0
 
     private fun step(i: Instruction) {
+        // check if instruction applies
+        when(i.check) {
+            Operation.LE -> if (acc < i.checkValue) return
+            Operation.GE -> if (acc > i.checkValue) return
+            else -> {}
+        }
 
+        // run instruction
+        val f = i.first ?: acc
+        val s = i.second ?: acc
+        when (i.op) {
+            Operation.ADD -> {
+                acc = f + s
+            }
+
+            Operation.SUB -> {
+                acc = f - s
+            }
+
+            else -> {}
+        }
     }
 
     fun run(): Long {
@@ -68,8 +86,7 @@ fun main() {
     fun part1(input: List<String>): Long {
         val instructions = parseInstructions(input)
         val computer = Computer(instructions, 2026)
-        println(computer)
-        return input.size.toLong()
+        return computer.run()
     }
 
     fun part2(input: List<String>): Long {

@@ -7,7 +7,7 @@ enum class Operation(val key: Char) {
 }
 
 data class Instruction(
-    val op: Operation, val first: Long?, val second: Long?, val check: Operation, val checkValue: Int
+    val op: Operation, val first: Long?, val second: Long?, val check: Operation, val checkValue: Long
 )
 
 private val instructionPattern = Regex(
@@ -40,7 +40,7 @@ fun parseInstructions(input: List<String>): List<Instruction> = input.mapIndexed
             ">" -> Operation.GE
             else -> error("Invalid ${index + 1}: $line")
         },
-        checkValue = if (checkToken.isEmpty()) 0 else checkValueToken.toIntOrNull()
+        checkValue = if (checkToken.isEmpty()) 0L else checkValueToken.toLongOrNull()
             ?: error("Invalid ${index + 1}: $line")
     )
 }
@@ -49,10 +49,11 @@ class Computer(val instructions: List<Instruction>, var acc: Long) {
     var index = 0
 
     private fun step(i: Instruction) {
+        println("step $index")
         // check if instruction applies
         when(i.check) {
-            Operation.LE -> if (acc < i.checkValue) return
-            Operation.GE -> if (acc > i.checkValue) return
+            Operation.LE -> if (acc >= i.checkValue) return // inv to abort
+            Operation.GE -> if (acc <= i.checkValue) return // inv to abort
             else -> {}
         }
 
@@ -85,7 +86,7 @@ class Computer(val instructions: List<Instruction>, var acc: Long) {
 fun main() {
     fun part1(input: List<String>): Long {
         val instructions = parseInstructions(input)
-        val computer = Computer(instructions, 2026)
+        val computer = Computer(instructions, 2026L)
         return computer.run()
     }
 
@@ -95,9 +96,11 @@ fun main() {
 
     val day = 11
     val testInput = readInput(Path("input/2026/$day.example.txt"))
-    check(part1(testInput), 3545)
+    check(part1(testInput), 3545L)
 
     val input = readInput(Path("input/2026/$day.txt"))
-    check(part1(input))
+    check(part1(input), 38347073L)
+
+    check(part2(testInput), 40L)
     check(part2(input))
 }
